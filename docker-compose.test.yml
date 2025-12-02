@@ -24,12 +24,17 @@ services:
       dockerfile: Dockerfile.test
     container_name: booking_test_runner
     environment:
-      DATABASE_URL: postgresql+asyncpg://booking_user:booking_pass@db_test:5432/booking_db_test
-      DEBUG: "True"
+      DJANGO_SETTINGS_MODULE: config.settings.test
+      DATABASE_NAME: booking_db_test
+      DATABASE_USER: booking_user
+      DATABASE_PASSWORD: booking_pass
+      DATABASE_HOST: db_test
+      DATABASE_PORT: 5432
+      DJANGO_SECRET_KEY: test-secret-key
+      DJANGO_DEBUG: "False"
     volumes:
-      - ./app:/app/app:ro
-      - ./tests:/app/tests:ro
-      - ./alembic:/app/alembic:ro
+      - ./apps:/app/apps:ro
+      - ./config:/app/config:ro
       - ./test-results:/app/test-results
     depends_on:
       db_test:
@@ -38,8 +43,8 @@ services:
       - booking_network_test
     command: >
       sh -c "
-        poetry run alembic upgrade head &&
-        poetry run pytest tests/ -v --cov=app --cov-report=html --cov-report=term
+        poetry run python manage.py migrate --noinput &&
+        poetry run pytest apps/booking/tests/ -v --cov=apps --cov-report=html --cov-report=term
       "
 
 volumes:

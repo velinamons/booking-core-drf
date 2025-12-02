@@ -1,0 +1,36 @@
+[tool.poetry]
+name = "booking-core-drf"
+version = "0.1.0"
+description = "Calendar sessions management API"
+authors = ["velinamons <velinamons@gmail.com>"]
+readme = "README.md"
+package-mode = false
+
+[tool.poetry.dependencies]
+python = "^3.12"
+django = "^5.0"
+djangorestframework = "^3.14"
+psycopg2-binary = "^2.9"
+python-dotenv = "^1.0"
+django-environ = "^0.11"
+drf-spectacular = "^0.27"
+
+[tool.poetry.group.dev.dependencies]
+django-extensions = "^3.2"
+pytest = "^7.4.3"
+pytest-asyncio = "^0.21.1"
+pytest-cov = "^4.1.0"
+httpx = "^0.25.2"
+ruff = "^0.1.8"
+pre-commit = "^3.6.0"
+pytest-django = "^4.11.1"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+exclude = ["migrations"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+asyncio_mode = "auto"

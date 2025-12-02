@@ -1,17 +1,20 @@
-.PHONY: help local-up local-down dev-up dev-down test-up test-down test-run migrate migrate-create run clean
+.PHONY: help local-up local-down dev-up dev-down test-up test-down test-run migrate makemigrations shell clean
 
 help:
 	@echo "Available commands:"
-	@echo "  make local-up       - Start local setup (DB only)"
-	@echo "  make local-down     - Stop local setup"
-	@echo "  make dev-up         - Start dev setup (DB + App)"
-	@echo "  make dev-down       - Stop dev setup"
-	@echo "  make test-up        - Start test setup (DB + Tests)"
-	@echo "  make test-run       - Run tests in setup"
-	@echo "  make test-down      - Stop test setup"
-	@echo "  make migrate        - Run migrations"
-	@echo "  make migrate-create - Create new migration"
+	@echo "  make local-up       - Start local DB only"
+	@echo "  make local-down     - Stop local DB"
+	@echo "  make dev-up         - Start dev environment (DB + App)"
+	@echo "  make dev-down       - Stop dev environment"
+	@echo "  make test-up        - Start test DB"
+	@echo "  make test-run       - Run tests"
+	@echo "  make test-down      - Stop test environment"
+	@echo "  make migrate        - Run Django migrations"
+	@echo "  make makemigrations - Create new migration"
+	@echo "  make shell          - Open Django shell"
+	@echo "  make superuser      - Create Django superuser"
 	@echo "  make run            - Run app locally"
+	@echo "  make clean          - Clean all containers and volumes"
 
 # === Local Development (DB only) ===
 local-up:
@@ -30,7 +33,8 @@ dev-up:
 	docker-compose -f docker-compose.dev.yml up -d --build
 	@echo "✅ Dev environment started"
 	@echo "App: http://127.0.0.1:8080"
-	@echo "Docs: http://127.0.0.1:8080/docs"
+	@echo "Admin: http://127.0.0.1:8080/admin"
+	@echo "API Docs: http://127.0.0.1:8080/api/docs/"
 
 dev-down:
 	docker-compose -f docker-compose.dev.yml down
@@ -53,34 +57,36 @@ test-run:
 test-down:
 	docker-compose -f docker-compose.test.yml down
 
-test-logs:
-	docker-compose -f docker-compose.test.yml logs -f test_runner
-
 test-clean:
 	docker-compose -f docker-compose.test.yml down -v
 
-# === Migrations ===
+# === Django Commands ===
 migrate:
-	poetry run alembic upgrade head
+	poetry run python manage.py migrate
 
-migrate-create:
-	@read -p "Enter migration message: " message; \
-	poetry run alembic revision --autogenerate -m "$$message"
+makemigrations:
+	poetry run python manage.py makemigrations
 
-migrate-downgrade:
-	poetry run alembic downgrade -1
+shell:
+	poetry run python manage.py shell
+
+superuser:
+	poetry run python manage.py createsuperuser
+
+collectstatic:
+	poetry run python manage.py collectstatic --noinput
 
 # === Run Locally ===
 run:
-	poetry run uvicorn app.main:app --reload --host 0.0.0.0 --port 8080
+	poetry run python manage.py runserver 0.0.0.0:8080
 
 # === Linting & Formatting ===
 lint:
-	poetry run ruff check app/ tests/
+	poetry run ruff check apps/ config/
 
 format:
-	poetry run ruff format app/ tests/
-	poetry run ruff check app/ tests/ --fix
+	poetry run ruff format apps/ config/
+	poetry run ruff check apps/ config/ --fix
 
 # === Cleanup ===
 clean:

@@ -24,13 +24,20 @@ services:
       dockerfile: Dockerfile.dev
     container_name: booking_app_dev
     environment:
-      DATABASE_URL: postgresql+asyncpg://booking_user:booking_pass@db:5432/booking_db
-      DEBUG: "True"
+      DJANGO_SETTINGS_MODULE: config.settings.development
+      DATABASE_NAME: booking_db
+      DATABASE_USER: booking_user
+      DATABASE_PASSWORD: booking_pass
+      DATABASE_HOST: db
+      DATABASE_PORT: 5432
+      DJANGO_SECRET_KEY: dev-secret-key-change-in-production
+      DJANGO_DEBUG: "True"
+      DJANGO_ALLOWED_HOSTS: "*"
     ports:
       - "8080:8080"
     volumes:
-      - ./app:/app/app:ro
-      - ./alembic:/app/alembic:ro
+      - ./apps:/app/apps
+      - ./config:/app/config
     depends_on:
       db:
         condition: service_healthy
@@ -38,8 +45,8 @@ services:
       - booking_network_dev
     command: >
       sh -c "
-        poetry run alembic upgrade head &&
-        uvicorn app.main:app --host 0.0.0.0 --port 8080 --reload
+        poetry run python manage.py migrate &&
+        poetry run python manage.py runserver 0.0.0.0:8080
       "
 
 volumes:
